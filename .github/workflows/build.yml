@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+
+      - name: Assemble, and run the suite guard
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug :app:checkNoGms
+
+      - name: JVM checks — transliterator and layouts
+        run: |
+          javac -d /tmp/tc app/src/main/java/com/nijatva/keyboard/Transliterator.java \
+                tools/TransliteratorCheck.java
+          java -cp /tmp/tc com.nijatva.keyboard.TransliteratorCheck
+          javac -d /tmp/tc app/src/main/java/com/nijatva/keyboard/Key.java \
+                app/src/main/java/com/nijatva/keyboard/KeyboardDef.java \
+                app/src/main/java/com/nijatva/keyboard/Layouts.java tools/LayoutCheck.java
+          java -cp /tmp/tc com.nijatva.keyboard.LayoutCheck
+
+      # nijatva-qa: the suite's no-device APK check. Same tool the other apps run.
+      - name: njqa
+        run: |
+          git clone --depth 1 https://github.com/nijatva/nijatva-qa.git /tmp/nijatva-qa
+          pip install -q -r /tmp/nijatva-qa/requirements-qa.txt
+          python3 /tmp/nijatva-qa/njqa.py apk app/build/outputs/apk/debug/app-debug.apk \
+                  --class utility
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

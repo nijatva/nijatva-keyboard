@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      No permissions at all. The keyboard never reaches the network: there is no
+      INTERNET permission to reach it with, and no analytics, no crash reporter and
+      no dictionary download. Everything it knows ships in the APK.
+    -->
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- The keyboard itself -->
+        <service
+            android:name=".NijatvaIme"
+            android:exported="true"
+            android:label="@string/ime_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+
+        <activity
+            android:name=".SetupActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title" />
+
+        <!-- The Nijatva signature, shared with every app in the suite -->
+        <activity
+            android:name="com.nijatva.signature.SignatureAppearanceActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
+            android:name="com.nijatva.signature.SignatureDeveloperActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- Nijatva signature: who made this build, for anyone who inspects the APK -->
+        <meta-data
+            android:name="developer.name"
+            android:value="Vasudev Dangaya" />
+        <meta-data
+            android:name="developer.origin"
+            android:value="India" />
+        <meta-data
+            android:name="developer.site"
+            android:value="https://nijatva.github.io" />
+        <meta-data
+            android:name="nijatva.suite"
+            android:value="Nijatva" />
+        <meta-data
+            android:name="nijatva.signature"
+            android:value="com.nijatva.signature" />
+    </application>
+
+    <!-- Package visibility for the sibling apps the Developer card reports on -->
+    <queries>
+        <package android:name="com.nijatva.photos" />
+        <package android:name="com.nijatva.gallery" />
+        <package android:name="com.nijatva.camera" />
+        <package android:name="com.nijatva.photo.editor" />
+        <package android:name="com.nijatva.videoplayer" />
+        <package android:name="com.nijatva.music.player" />
+        <package android:name="com.nijatva.file" />
+        <package android:name="in.nijatva.browser" />
+        <package android:name="com.nijatva.mini.x" />
+        <package android:name="com.nijatva.wtrlab" />
+        <package android:name="com.nijatva.messages" />
+        <package android:name="com.nijatva.contacts" />
+        <package android:name="com.nijatva.dialer" />
+        <package android:name="com.nijatva.drive" />
+    </queries>
+</manifest>

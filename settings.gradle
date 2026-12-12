@@ -1,0 +1,26 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// The suite's guard (github.com/nijatva/nijatva-guard) is consumed as an included build
+// when it is checked out next to this repository. The build does not depend on it: the
+// same check runs from gradle/no-gms-check.gradle, because resolving the published
+// plugin needs a token at configure time and a plain clone has none.
+def gmsGuard = new File(settingsDir, "../no-gms-check")
+if (gmsGuard.isDirectory()) {
+    includeBuild(gmsGuard)
+}
+
+rootProject.name = "nijatva-keyboard"
+include ':app'

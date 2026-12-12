@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nijatva Keyboard — try it in the browser</title>
+<meta name="description" content="A small offline Android keyboard that types English, Hinglish and Hindi. Try the transliteration in your browser.">
+<meta name="theme-color" content="#0E1116">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero rise">
+    <div>
+      <div class="label">com.nijatva.keyboard · <a href="../" style="border-bottom-color:rgba(232,163,61,.35)">Nijatva suite</a></div>
+      <h1>Type Hindi the way you<br><em>think</em> it.</h1>
+      <p class="lead">
+        A small offline keyboard for Android. English, Hinglish and हिन्दी on one set of
+        keys — and Hinglish turns <span class="mono">namaste</span> into
+        <span class="deva">नमस्ते</span> while you type. No internet permission, because
+        there is nothing to send.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#demo">Try the keyboard</a>
+        <a class="btn btn-ghost" href="https://github.com/nijatva/nijatva-keyboard/releases/latest">Download the APK</a>
+        <a class="btn btn-ghost" href="https://github.com/nijatva/nijatva-keyboard">Source</a>
+      </div>
+      <div class="chips">
+        <span class="chip"><strong>41 KB</strong> release APK</span>
+        <span class="chip"><strong>0</strong> permissions</span>
+        <span class="chip">minSdk <strong>21</strong> · target <strong>34</strong></span>
+        <span class="chip">Apache-2.0</span>
+        <span class="chip">no AndroidX</span>
+      </div>
+    </div>
+    <div class="hero-aside">
+      <p><b>What it is</b> — a framework-Java input method, about 2,000 lines, with the
+        transliterator as one self-contained class.</p>
+      <p><b>What it is not</b> — no dictionary downloads, no analytics, no accounts, no
+        emoji page yet.</p>
+      <p><b>This page</b> — the same transliteration engine, ported to JavaScript, running
+        live below.</p>
+    </div>
+  </header>
+
+  <!-- ============================================================ demo -->
+  <section id="demo">
+    <div class="section-head rise rise-2">
+      <span class="section-num">01</span>
+      <h2>Try it</h2>
+      <span class="section-note">Click the keys, or just type on your own keyboard</span>
+    </div>
+
+    <div class="demo-grid rise rise-2">
+      <div class="panel">
+        <div class="panel-top">
+          <div class="segmented" role="group" aria-label="Layout">
+            <button type="button" data-mode="english" aria-pressed="true">English</button>
+            <button type="button" data-mode="hinglish" aria-pressed="false">Hinglish</button>
+            <button type="button" data-mode="hindi" aria-pressed="false">हिन्दी</button>
+          </div>
+          <div class="panel-tools">
+            <button class="tool" type="button" id="copyBtn">Copy</button>
+            <button class="tool" type="button" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <textarea class="screen" id="screen" spellcheck="false"
+          placeholder="Yahan likho — namaste, bharat, dhanyavaad …"></textarea>
+
+        <div class="strip" id="strip"></div>
+        <div class="kbd" id="kbd" aria-label="On-screen keyboard"></div>
+      </div>
+
+      <div class="demo-side">
+        <div class="try-card">
+          <h3>What to try</h3>
+          <ul>
+            <li>Switch to <b>Hinglish</b> and type <code>namaste</code> — the word becomes
+              <span class="deva">नमस्ते</span> as you go.</li>
+            <li>Long-press a key for its other letters: on Hinglish <code>t</code> gives
+              <code>T</code>, which is <span class="deva">ट</span>.</li>
+            <li>Press space to close a word. The strip above the keys offers the other
+              readings — <code>main</code> gives <span class="deva">मैन</span> and
+              <span class="deva">मैं</span>.</li>
+            <li>Tap <b>हिन्दी</b> for a direct Devanagari layout; hold a vowel for its matra.</li>
+          </ul>
+        </div>
+        <div class="try-card">
+          <h3>Live state</h3>
+          <div class="word-now" id="wordNow">buffer: empty</div>
+          <div class="word-now" id="statNow" style="border-top:0;padding-top:0;margin-top:8px;">
+            layout: English · shift: off
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= layouts -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>Three ways to reach the same script</h2>
+    </div>
+    <div class="cards-3">
+      <div class="card">
+        <span class="tag">Layout 01</span>
+        <h3>English</h3>
+        <p>Plain QWERTY, accented letters on long press. Everything else in the app is
+          built to stay out of the way of this one.</p>
+        <div class="sample">hello world → <span>hello world</span></div>
+      </div>
+      <div class="card">
+        <span class="tag">Layout 02</span>
+        <h3>Hinglish</h3>
+        <p>Latin labels, Devanagari output. The roman word lives in a composing region and
+          is re-rendered on every keystroke, so you always see the Hindi you meant.</p>
+        <div class="sample">bharat → <span>भरत</span> · shukriya → <span>शुक्रिय</span></div>
+      </div>
+      <div class="card">
+        <span class="tag">Layout 03</span>
+        <h3>हिन्दी</h3>
+        <p>A direct Devanagari keyboard: vowels on the top row, consonants below, and each
+          vowel key carries its matra on long press.</p>
+        <div class="sample">क + ि → <span>कि</span> · क + ् + ष → <span>क्ष</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== rules -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>The rules behind Hinglish</h2>
+      <span class="section-note">One pass over the string — no dictionary involved</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%">Rule</th>
+            <th style="width: 30%">You type</th>
+            <th style="width: 22%">You get</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Inherent vowel</td>
+            <td class="io">ram · raam</td>
+            <td><span class="deva">रम · राम</span></td>
+            <td>An <span class="mono">a</span> after a consonant is already inside the letter; a second one lengthens it.</td>
+          </tr>
+          <tr>
+            <td>Virama</td>
+            <td class="io">namaste</td>
+            <td><span class="deva">नमस्ते</span></td>
+            <td>Two consonants in a row take a virama — नमसते is a misspelling, not a variant.</td>
+          </tr>
+          <tr>
+            <td>Anusvara</td>
+            <td class="io">hindi · chandra</td>
+            <td><span class="deva">हिंदि · चंद्र</span></td>
+            <td>A nasal before a stop is written as a dot. The nasal-letter reading stays in the strip.</td>
+          </tr>
+          <tr>
+            <td>Capitals</td>
+            <td class="io">T · D · N · S · R</td>
+            <td><span class="deva">ट · ड · ण · ष · ड़</span></td>
+            <td>Latin has no retroflex letters, so capitals carry them — and they sit on long press.</td>
+          </tr>
+          <tr>
+            <td>Long form</td>
+            <td class="io">mera</td>
+            <td><span class="deva">मेर</span> → <span class="deva">मेरा</span></td>
+            <td>A word ending in <span class="mono">a</span> usually wants the long form; it is the second chip in the strip.</td>
+          </tr>
+          <tr>
+            <td>Anusvara word end</td>
+            <td class="io">main</td>
+            <td><span class="deva">मैन</span> → <span class="deva">मैं</span></td>
+            <td>Words ending in <span class="mono">n</span> or <span class="mono">m</span> offer the nasal ending.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========================================================= install -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>Put it on the phone</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Install the APK</h3>
+        <p>Download from the releases page and open it. Android will ask about installing
+          from an unknown source — this build is signed with a debug key, so allow it for
+          this one install.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Enable it</h3>
+        <p>The app's first button opens the system list of keyboards. Android does not let
+          an app switch itself on, so this tap is yours.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Choose it</h3>
+        <p>The second button opens the keyboard picker. After that, the अ / A key on the
+          bottom row cycles the three layouts; hold it for the system picker.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== repos -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2>What it borrows</h2>
+      <span class="section-note">Full notes in docs/LEARNINGS.md</span>
+    </div>
+    <div class="repo-list">
+      <div class="repo">
+        <div class="name">smc/Indic-Keyboard
+          <small>the architecture to copy</small></div>
+        <p>54 layouts as data files feeding one view, transliteration written into the
+          composing region, long press for the letters you cannot see. This app does the
+          same three things in a fraction of the code — no AOSP source or dictionaries
+          were taken.</p>
+      </div>
+      <div class="repo">
+        <div class="name">JovinPJ/Indic-Keyboard
+          <small>the older fork</small></div>
+        <p>Two lessons from an earlier branch of the same family: a package name is
+          forever (renaming it reset everyone's settings), and a build system rots faster
+          than the app — every Nijatva app is a self-contained Gradle project.</p>
+      </div>
+      <div class="repo">
+        <div class="name">nullbitsco/snap
+          <small>a hardware keyboard</small></div>
+        <p>A QMK split keyboard: matrix separate from keymap, layers instead of more keys.
+          No code crossed over, but the vocabulary is exactly this app's split between
+          key positions and what a position types.</p>
+      </div>
+      <div class="repo">
+        <div class="name">nijatva/nijatva-core
+          <small>the suite's signature</small></div>
+        <p>The shared Appearance and Developer screens, plus the accent colour the keys
+          follow. Declared in the library manifest, so this app's own manifest never
+          mentions them.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="sig">
+      <div class="mark">VD</div>
+      <div>
+        <b>Vasudev Dangaya</b>
+        Nijatva · India · built without Google Play Services
+      </div>
+    </div>
+    <div class="links">
+      <a href="https://nijatva.github.io">nijatva.github.io</a>
+      <a href="https://github.com/nijatva/nijatva-keyboard">github</a>
+      <a href="https://github.com/nijatva/nijatva-keyboard/blob/main/PRIVACY.md">privacy</a>
+      <span>Apache-2.0</span>
+    </div>
+  </footer>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

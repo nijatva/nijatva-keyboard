@@ -1,0 +1,62 @@
+// The suite's guard, applied locally.
+//
+// nijatva-guard (github.com/nijatva/nijatva-guard, formerly no-gms-check) ships a
+// Gradle plugin to GitHub Packages. Resolving that plugin needs a token at configure
+// time, which a plain clone does not have — so the same check lives here instead of a
+// commented-out dependency line.
+//
+// The banned groups are copied from nijatva-templates/policy/banned-groups.json, which
+// is generated from nijatva-qa/njqa.py BANNED_GROUPS. When this build has credentials,
+// swap this file for the plugin:
+//
+//     plugins { id 'in.nijatva.no-gms-check' version '0.1.0' }
+//
+// Until then, `./gradlew checkNoGms` — and therefore `./gradlew build` — fails the same
+// way it would there: on the coordinate that pulled the banned group in.
+
+def bannedGroups = [
+        'com.amplitude',
+        'com.crashlytics.sdk.android',
+        'com.facebook.ads',
+        'com.google.ads.mediation',
+        'com.google.android.ads',
+        'com.google.android.gms',
+        'com.google.android.play',
+        'com.google.android.tagmanager',
+        'com.google.firebase',
+        'io.sentry',
+]
+
+def runtimeConfigurations = ['debugRuntimeClasspath', 'releaseRuntimeClasspath']
+
+tasks.register('checkNoGms') {
+    group = 'verification'
+    description = 'Fails if Play Services, Firebase or an ad/analytics SDK is on a runtime classpath.'
+
+    doLast {
+        def found = [] as Set
+        runtimeConfigurations.each { name ->
+            def configuration = configurations.findByName(name)
+            if (configuration == null) {
+                return
+            }
+            configuration.incoming.resolutionResult.allComponents.each { component ->
+                def id = component.id
+                if (id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                    if (bannedGroups.contains(id.group)) {
+                        found << "${id.group}:${id.module}:${id.version}".toString()
+                    }
+                }
+            }
+        }
+        if (!found.isEmpty()) {
+            throw new GradleException(
+                    'Banned dependency on a runtime classpath:\n  ' + found.sort().join('\n  ') +
+                    '\nThe suite ships without Play Services, Firebase, ads or analytics. ' +
+                    'See nijatva-qa/njqa.py for the policy.')
+        }
+        logger.lifecycle('checkNoGms: no Play Services, no Firebase, no ad or analytics SDK.')
+    }
+}
+
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'checkNoGms' }

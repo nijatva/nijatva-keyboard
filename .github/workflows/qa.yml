@@ -1,0 +1,51 @@
+name: qa
+
+# The build workflow already assembles and runs checkNoGms. This adds the suite's APK check:
+# permissions against the app class, SDK levels, and the banned-SDK scan.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Assemble (debug)
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Checkout nijatva-qa
+        uses: actions/checkout@v4
+        with:
+          repository: nijatva/nijatva-qa
+          path: .qa
+
+      - name: Install qa dependencies
+        run: pip install -r .qa/requirements-qa.txt
+
+      # A keyboard is a utility app with no permissions at all. If one ever appears, this fails.
+      - name: Permissions, SDK level, banned SDKs
+        run: |
+          APK=$(find app/build/outputs/apk -name "*.apk" | head -1)
+          echo "checking $APK"
+          python3 .qa/njqa.py apk "$APK" --class utility

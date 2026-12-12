@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nijatva Keyboard — a small offline keyboard for English, Hinglish and Hindi</title>
+<meta name="description" content="Nijatva Keyboard: an offline Android keyboard with English, Hinglish and Devanagari. 41 KB, no permissions, Apache-2.0. Try the transliteration in the browser.">
+<meta name="theme-color" content="#0E1116">
+<link rel="icon" href="keyboard/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E1116;
+    --surface: #171C24;
+    --surface-2: #1E242E;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #F3F5F8;
+    --text-mid: #B9C1CE;
+    --text-dim: #8A93A3;
+    --accent: #E8A33D;
+    --accent-dim: rgba(232, 163, 61, 0.14);
+    --teal: #4E9C97;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --deva: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(880px 500px at 80% -10%, rgba(232, 163, 61, 0.11), transparent 62%),
+      radial-gradient(680px 400px at 6% 8%, rgba(78, 156, 151, 0.07), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 76%);
+  }
+
+  .wrap { position: relative; max-width: 1000px; margin: 0 auto; padding: 0 24px 0; }
+
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(232, 163, 61, 0.35); }
+  a:hover { border-bottom-color: var(--accent); }
+
+  .deva { font-family: var(--deva); }
+  code { font-family: var(--mono); font-size: 0.88em; }
+
+  /* top bar */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 0 0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .bar .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-dim);
+  }
+
+  .bar nav { margin-left: auto; display: flex; gap: 18px; }
+  .bar nav a { color: var(--text-dim); border-bottom: 0; letter-spacing: 0.06em; }
+  .bar nav a:hover { color: var(--text); }
+
+  /* hero */
+  header { padding: 58px 0 8px; }
+
+  h1 {
+    font-size: clamp(40px, 6.4vw, 74px);
+    line-height: 0.98;
+    letter-spacing: -0.032em;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  h1 em { font-style: normal; color: var(--accent); }
+
+  .tagline {
+    font-size: 19px;
+    color: var(--text-mid);
+    max-width: 52ch;
+    margin: 20px 0 0;
+  }
+
+  .tagline span { font-family: var(--deva); color: var(--text); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 20px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--accent); color: #12161C; border-bottom: 1px solid transparent; }
+  .btn-primary:hover { background: #F0B056; }
+  .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border-strong); border-bottom: 1px solid var(--border-strong); }
+  .btn-ghost:hover { background: var(--surface-2); }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 34px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fact {
+    flex: 1 1 130px;
+    padding: 16px 18px 16px 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .fact:last-child { border-right: 0; }
+
+  .fact b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .fact span {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* sections */
+  section { padding: 54px 0 0; }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 13px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 11px;
+    margin-bottom: 22px;
+  }
+
+  .head .num { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; color: var(--accent); }
+  .head h2 { font-size: 22px; letter-spacing: -0.02em; font-weight: 600; margin: 0; }
+  .head .note { margin-left: auto; font-size: 13px; color: var(--text-dim); }
+
+  /* table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 540px; }
+
+  thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 500;
+    padding: 12px 16px;
+    background: #14181F;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody td { padding: 13px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.045); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+  td:first-child { color: var(--text); font-weight: 500; white-space: nowrap; }
+  td small { display: block; color: var(--text-dim); font-size: 12.5px; }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(78, 156, 151, 0.45);
+    color: var(--teal);
+    white-space: nowrap;
+  }
+
+  .pill.soon { border-color: rgba(138, 147, 163, 0.4); color: var(--text-dim); }
+
+  /* features */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 34px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .features li {
+    position: relative;
+    padding: 9px 0 9px 22px;
+    font-size: 14.5px;
+    color: var(--text-mid);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .features li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 18px;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0.75;
+  }
+
+  .features b { color: var(--text); font-weight: 500; }
+  .features .deva { font-size: 16px; }
+
+  /* code */
+  pre {
+    margin: 0;
+    background: #0B0F14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text-mid);
+  }
+
+  pre .c { color: #5F6875; }
+  pre .k { color: var(--accent); }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+  .cols p { margin: 0 0 12px; font-size: 14.5px; color: var(--text-mid); }
+  .cols p:last-child { margin-bottom: 0; }
+  .cols b { color: var(--text); font-weight: 500; }
+
+  /* developer */
+  .dev {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+
+  .dev .mark {
+    width: 48px; height: 48px;
+    border-radius: 13px;
+    background: var(--accent);
+    color: #12161C;
+    font-family: var(--mono);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .dev .who b { display: block; font-size: 16px; font-weight: 500; }
+  .dev .who span { font-size: 13.5px; color: var(--text-dim); }
+  .dev .links { margin-left: auto; display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
+
+  /* make in india bar */
+  .make {
+    margin-top: 54px;
+    border-top: 1px solid var(--border);
+    padding: 16px 0 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .make .tricolor { display: inline-flex; gap: 3px; }
+  .make .tricolor i { width: 22px; height: 3px; border-radius: 2px; }
+  .make .tricolor i:nth-child(1) { background: #E8843D; }
+  .make .tricolor i:nth-child(2) { background: #E6E6E6; }
+  .make .tricolor i:nth-child(3) { background: #4E9C97; }
+  .make .right { margin-left: auto; }
+
+  @media (max-width: 760px) {
+    .features, .cols { grid-template-columns: 1fr; }
+    .head .note { display: none; }
+    .bar nav { display: none; }
+    .fact { flex: 1 1 45%; border-right: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <span class="dot"></span>
+    Nijatva · com.nijatva.keyboard
+    <nav>
+      <a href="keyboard/">Try it</a>
+      <a href="https://github.com/nijatva/nijatva-keyboard">GitHub</a>
+      <a href="https://github.com/nijatva/nijatva-keyboard/blob/main/PRIVACY.md">Privacy</a>
+    </nav>
+  </div>
+
+  <header>
+    <h1>A keyboard that types<br>the way you <em>think</em>.</h1>
+    <p class="tagline">
+      Nijatva Keyboard is a small, offline keyboard for Android — English, Hinglish and
+      <span>हिन्दी</span> on one set of keys. Type <code>namaste</code> in roman letters and
+      <span>नमस्ते</span> appears as you go. No internet permission, because there is nothing
+      to send.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="keyboard/">Try it in the browser</a>
+      <a class="btn btn-ghost" href="https://github.com/nijatva/nijatva-keyboard/releases/latest">Download the APK</a>
+      <a class="btn btn-ghost" href="https://github.com/nijatva/nijatva-keyboard">Source on GitHub</a>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><b>99 KB</b><span>release APK</span></div>
+      <div class="fact"><b>0</b><span>permissions</span></div>
+      <div class="fact"><b>21+</b><span>Android version</span></div>
+      <div class="fact"><b>3</b><span>layouts, one engine</span></div>
+      <div class="fact"><b>Apache-2.0</b><span>licence</span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="head">
+      <span class="num">01</span>
+      <h2>Where you can run it</h2>
+      <span class="note">Two builds, one transliterator</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 20%">Platform</th>
+            <th style="width: 26%">What you get</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Android 5.0+ <span class="pill">APK</span></td>
+            <td>System-wide input method — types into every app</td>
+            <td>Framework Java, no AndroidX, no Play Services. Install, enable it once in system settings, then pick it from the keyboard bar.<small>Release build is unsigned; the debug APK on the releases page installs as-is.</small></td>
+          </tr>
+          <tr>
+            <td>Any modern browser <span class="pill">Web</span></td>
+            <td>The same transliterator as a page you can type into</td>
+            <td>Click the on-screen keys or type on your own keyboard. Works from <code>file://</code>; installable as an offline app when served over https.<small><a href="keyboard/">Open the keyboard →</a></small></td>
+          </tr>
+          <tr>
+            <td>Source <span class="pill">GitHub</span></td>
+            <td>Gradle project + the web page, side by side</td>
+            <td>Apache-2.0. One dependency — the shared Nijatva signature AAR, committed in <code>app/libs/</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="num">02</span>
+      <h2>What it does</h2>
+    </div>
+    <ul class="features">
+      <li><b>Hinglish</b> — roman in, <span class="deva">देवनागरी</span> out, converted on every keystroke</li>
+      <li><b>हिन्दी</b> — a direct Devanagari layout, matras on long press</li>
+      <li><b>English</b> — QWERTY with accented letters on long press</li>
+      <li>Long press for <span class="deva">ट ड ण ष ड़</span> — the letters Latin does not have</li>
+      <li>Suggestion strip with the other readings: <code>main</code> → <span class="deva">मैन</span> / <span class="deva">मैं</span></li>
+      <li>Shift, caps lock, two symbol pages, key preview</li>
+      <li>Number pad and phone pad for numeric fields</li>
+      <li>Delete repeats while held</li>
+      <li>Key height, number row, sound, vibration, theme</li>
+      <li>Appearance and Developer from the shared Nijatva kit</li>
+      <li><b>Emoji board</b> — five pages, one key from every layout</li>
+      <li><b>Learned-word suggestions</b> — 400 words, on the device, switchable</li>
+      <li>Auto-capitalisation, double-space full stop, word delete on ⌫</li>
+      <li>Paste, Copy and Select-all on the symbol board</li>
+      <li>Enter says what it does: Send, Search, Go, Next, Done</li>
+      <li><b>No permissions at all</b> — no INTERNET, no ads, no analytics</li>
+      <li>About 2,000 lines of framework Java, readable end to end</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="num">03</span>
+      <h2>Build it yourself</h2>
+      <span class="note">JDK 17 + Android SDK 34</span>
+    </div>
+    <div class="cols">
+      <div>
+        <pre><span class="c"># the app</span>
+./gradlew assembleDebug        <span class="c"># app/build/outputs/apk/debug/app-debug.apk</span>
+./gradlew assembleRelease      <span class="c"># signing omitted on purpose</span>
+
+<span class="c"># the transliterator, without a device</span>
+javac -d /tmp/tc app/src/main/java/com/nijatva/keyboard/Transliterator.java \
+      tools/TransliteratorCheck.java
+java -cp /tmp/tc com.nijatva.keyboard.TransliteratorCheck
+
+<span class="c"># the web page — no build step at all</span>
+open docs/keyboard/index.html</pre>
+      </div>
+      <div>
+        <p><b>Where the code is.</b> <code>NijatvaIme.java</code> is the input method
+          service, <code>KeyboardView.java</code> draws and reads touches,
+          <code>Layouts.java</code> holds every keyboard as data, and
+          <code>Transliterator.java</code> is the roman → Devanagari engine — one pass over
+          a string, no dictionary.</p>
+        <p><b>Adding a language</b> means a table of keys in <code>Layouts.java</code> and a
+          vowel/consonant table in <code>Transliterator.java</code>. Nothing in the view or
+          the service knows what a layout is called.</p>
+        <p><b>This site</b> is plain files: <code>docs/index.html</code> is this page,
+          <code>docs/keyboard/</code> is the web app — html, css, js, manifest, service
+          worker. Pages serves the <code>/docs</code> folder of <code>main</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="num">04</span>
+      <h2>Who made it</h2>
+    </div>
+    <div class="dev">
+      <div class="mark">VD</div>
+      <div class="who">
+        <b>Vasudev Dangaya</b>
+        <span>Builds Android apps in Kotlin and Java, without Google Play Services.</span>
+      </div>
+      <div class="links">
+        <a href="https://nijatva.github.io">nijatva.github.io</a>
+        <a href="https://github.com/nijatva">@nijatva</a>
+        <a href="https://github.com/nijatva/nijatva-keyboard/blob/main/docs/FEATURES.md">Features, and where they came from</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="make">
+    <span class="tricolor"><i></i><i></i><i></i></span>
+    <span>Make in India</span>
+    <span class="right">Nijatva Keyboard 1.1 · Apache-2.0 · no permissions</span>
+  </div>
+</div>
+</body>
+</html>

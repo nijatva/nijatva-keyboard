@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nijatva Keyboard — the glyph: a keyboard outline, six keys a row and a spacebar,
+  white on the tile colour. Same 108 dp geometry as icons/keyboard/icon.svg.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M29,33 H67 A6,6 0 0 1 73,39 V57 A6,6 0 0 1 67,63 H29 A6,6 0 0 1 23,57 V39 A6,6 0 0 1 29,33 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M30,42 h0.01 M38,42 h0.01 M46,42 h0.01 M54,42 h0.01 M62,42 h0.01 M70,42 h0.01 M30,50 h0.01 M38,50 h0.01 M46,50 h0.01 M54,50 h0.01 M62,50 h0.01 M70,50 h0.01"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M33,57.5 H57"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round" />
+</vector>

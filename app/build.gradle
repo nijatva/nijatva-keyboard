@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The suite's guard. nijatva-guard publishes a Gradle plugin to GitHub Packages, which
+// needs a token at configure time; gradle/no-gms-check.gradle runs the same check with
+// the same banned groups and no credentials.
+apply from: rootProject.file('gradle/no-gms-check.gradle')
+
+android {
+    namespace 'com.nijatva.keyboard'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.nijatva.keyboard"
+        minSdk 21
+        targetSdk 34
+        versionCode 3
+        versionName "1.2"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        // The IME is plain framework Java; the AndroidX/GMS lint families do not apply.
+        checkReleaseBuilds false
+    }
+}
+
+// nijatva-templates asserts this at configuration time, so a downgrade cannot slip in
+// through a copy-paste from an older project.
+def declaredTargetSdk = android.defaultConfig.targetSdk
+if (declaredTargetSdk == null || declaredTargetSdk < 34) {
+    throw new GradleException("targetSdk must be at least 34; found " + declaredTargetSdk)
+}
+
+dependencies {
+    // The Nijatva signature kit — Appearance and Developer, shared with every app
+    // in the suite. Built from https://github.com/nijatva/nijatva-core
+    // (./gradlew :signature:assembleRelease) and dropped in as an AAR so this
+    // repository builds on its own.
+    implementation files('libs/signature-release.aar')
+}

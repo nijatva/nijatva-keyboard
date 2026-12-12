@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="96" height="96" role="img" aria-label="Keyboard">
+  <rect width="108" height="108" rx="24" fill="#252d3f"/>
+  <g fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M29,33 H67 A6,6 0 0 1 73,39 V57 A6,6 0 0 1 67,63 H29 A6,6 0 0 1 23,57 V39 A6,6 0 0 1 29,33 Z"/>
+    <path d="M30,42 h0.01 M38,42 h0.01 M46,42 h0.01 M54,42 h0.01 M62,42 h0.01 M70,42 h0.01 M30,50 h0.01 M38,50 h0.01 M46,50 h0.01 M54,50 h0.01 M62,50 h0.01 M70,50 h0.01"/>
+    <path d="M33,57.5 H57" stroke-width="3.5"/>
+  </g>
+</svg>
