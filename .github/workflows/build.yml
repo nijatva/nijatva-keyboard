@@ -22,15 +22,11 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug :app:checkNoGms
 
+      # The transliterator and the layout tables, as JVM unit tests. These used to be two
+      # hand-compiled javac programs; a Gradle test task runs them the same way on every push
+      # and reports a failure with a line number.
       - name: JVM checks — transliterator and layouts
-        run: |
-          javac -d /tmp/tc app/src/main/java/com/nijatva/keyboard/Transliterator.java \
-                tools/TransliteratorCheck.java
-          java -cp /tmp/tc com.nijatva.keyboard.TransliteratorCheck
-          javac -d /tmp/tc app/src/main/java/com/nijatva/keyboard/Key.java \
-                app/src/main/java/com/nijatva/keyboard/KeyboardDef.java \
-                app/src/main/java/com/nijatva/keyboard/Layouts.java tools/LayoutCheck.java
-          java -cp /tmp/tc com.nijatva.keyboard.LayoutCheck
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
 
       # nijatva-qa: the suite's no-device APK check. Same tool the other apps run.
       - name: njqa

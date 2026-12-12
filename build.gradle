@@ -1,3 +1,5 @@
 plugins {
     id 'com.android.application' version '8.5.2' apply false
+    // The keyboard is Kotlin. The version is pinned here, once, so every module agrees.
+    id 'org.jetbrains.kotlin.android' version '2.0.21' apply false
 }

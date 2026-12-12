@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 // The suite's guard. nijatva-guard publishes a Gradle plugin to GitHub Packages, which
@@ -30,6 +31,16 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    sourceSets {
+        // The app is Kotlin; keeping the sources under kotlin/ rather than java/ says so.
+        main.java.srcDirs += 'src/main/kotlin'
+        test.java.srcDirs += 'src/test/kotlin'
+    }
+
     lint {
         // The IME is plain framework Java; the AndroidX/GMS lint families do not apply.
         checkReleaseBuilds false
@@ -49,4 +60,8 @@ dependencies {
     // (./gradlew :signature:assembleRelease) and dropped in as an AAR so this
     // repository builds on its own.
     implementation files('libs/signature-release.aar')
+
+    // The transliterator and the layout tables are plain Kotlin, so they are covered by JVM
+    // tests rather than by hand — a wrong transliteration looks like a typo, not a bug.
+    testImplementation 'junit:junit:4.13.2'
 }
